@@ -297,7 +297,9 @@ if (input.scores) {
     cites: flat(block).filter(n => n.className === "cite").map(n => n.dataset.cite),
     note: flat(block).find(n => n.className === "market-estimates__note")?.textContent,
   } : null;
-  out.why = nodes.filter(n => n.className === "dim__why").map(n => ({
+  out.profile =
+  nodes.find((n) => n.className === "scorecard__profile")?.textContent ?? null;
+out.why = nodes.filter(n => n.className === "dim__why").map(n => ({
     // The reason's words and its citation chips, read in order as the page shows them.
     summary: n.children[0].textContent,
     rationale: n.children[1].children.length
@@ -770,7 +772,25 @@ class ResultReadabilityTests(unittest.TestCase):
         refused = "[A1] Pilot. Published: 2021. https://user:secret@example.test/pilot_(experiment)."
         self.assertEqual(self._run(card={"ids": ["A1"], "markdown": refused})["card_links"], [])
 
-    def test_each_score_says_why_and_on_what(self):
+    def test_scorecard_names_the_scoring_profile(self):
+        scores = {"overall_score": 50}
+        english = self._run(
+            scores=scores, sources_for_scorecard={"weight_profile": "industrial"}
+        )
+        self.assertEqual(english["profile"], "Profile: Industrial")
+        chinese = self._run(
+            scores=scores,
+            sources_for_scorecard={"weight_profile": "biomedical"},
+            language="Simplified Chinese",
+        )
+        self.assertEqual(chinese["profile"], "评分规则：生物医药")
+        unknown = self._run(
+            scores=scores, sources_for_scorecard={"weight_profile": "nautical"}
+        )
+        self.assertIsNone(unknown["profile"])
+        self.assertIsNone(self._run(scores=scores)["profile"])
+
+    DEF TEST_each_score_says_why_and_on_what(self):
         scores = {"overall_score": 41.9, "trl_score": 4, "mrl_score": 1, "patent_strength": 2,
                   "market_accessibility": 2.5, "evidence_confidence": 3,
                   "trl_rationale": "Component validation only.", "trl_source_ids": ["A2", "M3", "not-an-id"],
