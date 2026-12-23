@@ -790,7 +790,7 @@ class ResultReadabilityTests(unittest.TestCase):
         self.assertIsNone(unknown["profile"])
         self.assertIsNone(self._run(scores=scores)["profile"])
 
-    DEF TEST_each_score_says_why_and_on_what(self):
+    def test_each_score_says_why_and_on_what(self):
         scores = {"overall_score": 41.9, "trl_score": 4, "mrl_score": 1, "patent_strength": 2,
                   "market_accessibility": 2.5, "evidence_confidence": 3,
                   "trl_rationale": "Component validation only.", "trl_source_ids": ["A2", "M3", "not-an-id"],
